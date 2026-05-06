@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔱 OTP Blaster - Security Testing Tool</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #0a0a15;
+  color: #e0e0e0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+}
+.container{
+  width: 100%;
+  max-width: 800px;
+}
+.header{
+  text-align: center;
+  margin-bottom: 40px;
+}
+.header h1{
+  font-size: 32px;
+  color: #00d4aa;
+  margin-bottom: 8px;
+}
+.header .icon{font-size: 48px;display:block;margin-bottom:12px}
+.header p{
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.header p span{
+  display: inline-block;
+  background: #12122a;
+  color: #00d4aa;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+.input-card{
+  background: #12122a;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 20px;
+  border: 1px solid #1e1e3a;
+}
+.input-card label{
+  display: block;
+  font-size: 13px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.input-row{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.input-row input[type="text"]{
+  flex: 1;
+  background: #0a0a15;
+  border: 1px solid #2a2a4a;
+  color: #e0e0e0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-family: monospace;
+  letter-spacing: 1px;
+  transition: border-color 0.2s;
+}
+.input-row input[type="text"]:focus{
+  outline: none;
+  border-color: #00d4aa;
+  box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+}
+.input-row input[type="text"]::placeholder{
+  color: #444;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.input-row button{
+  background: #00d4aa;
+  color: #0a0a15;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-row button:hover{
+  background: #00e6b3;
+  transform: translateY(-1px);
+}
+.input-row button:active{
+  transform: translateY(0);
+}
+.input-row button:disabled{
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.hint{
+  margin-top: 10px;
+  font-size: 12px;
+  color: #555;
+}
+.hint code{
+  background: #0a0a15;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #888;
+  font-size: 11px;
+}
+.formats{
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.formats button{
+  background: #0a0a15;
+  border: 1px solid #2a2a4a;
+  color: #888;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: monospace;
+}
+.formats button:hover{
+  border-color: #00d4aa;
+  color: #00d4aa;
+  background: #00d4aa11;
+}
+.formats button.active{
+  border-color: #00d4aa;
+  color: #00d4aa;
+  background: #00d4aa11;
+}
+
+/* Stats / Quick Actions */
+.quick-actions{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.quick-actions .box{
+  background: #12122a;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid #1e1e3a;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quick-actions .box:hover{
+  border-color: #00d4aa44;
+  background: #16162e;
+}
+.quick-actions .box .num{
+  font-size: 24px;
+  font-weight: 700;
+  color: #00d4aa;
+  display: block;
+}
+.quick-actions .box .lbl{
+  font-size: 11px;
+  color: #666;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Status / Logs */
+#status{
+  display: none;
+}
+.log-area{
+  background: #12122a;
+  border-radius: 12px;
+  border: 1px solid #1e1e3a;
+  overflow: hidden;
+  margin-top: 20px;
+}
+.log-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background: #0e0e20;
+  border-bottom: 1px solid #1e1e3a;
+}
+.log-header .left{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.log-header .left h3{
+  font-size: 14px;
+  color: #00d4aa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.progress-ring{
+  width: 20px;
+  height: 20px;
+  border: 2px solid #2a2a4a;
+  border-top-color: #00d4aa;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: none;
+}
+.progress-ring.active{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.log-header .stats{
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+}
+.log-header .stats .suc{color:#00d4aa}
+.log-header .stats .fail{color:#ff4444}
+.log-header .stats .total{color:#888}
+
+.log-body{
+  padding: 0;
+  max-height: 500px;
+  overflow-y: auto;
+}
+.log-body::-webkit-scrollbar{
+  width: 6px;
+}
+.log-body::-webkit-scrollbar-track{
+  background: #0a0a15;
+}
+.log-body::-webkit-scrollbar-thumb{
+  background: #2a2a4a;
+  border-radius: 3px;
+}
+.log-entry{
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid #1a1a30;
+  font-size: 13px;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.log-entry:last-child{border-bottom:none}
+.log-entry .icon{
+  width: 28px;
+  font-size: 14px;
+  text-align: center;
+  margin-right: 12px;
+}
+.log-entry .icon.success{color:#00d4aa}
+.log-entry .icon.fail{color:#ff4444}
+.log-entry .icon.pending{color:#ff9800}
+.log-entry .service{
+  width: 160px;
+  font-weight: 500;
+  color: #ccc;
+  flex-shrink: 0;
+}
+.log-entry .code{
+  width: 50px;
+  color: #666;
+  font-family: monospace;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.log-entry .msg{
+  color: #888;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary{
+  display: none;
+  text-align: center;
+  padding: 20px;
+  background: #0e0e20;
+  border-radius: 0 0 12px 12px;
+  border-top: 1px solid #1e1e3a;
+}
+.summary.show{display:block}
+.summary .big{
+  font-size: 36px;
+  font-weight: 700;
+  color: #00d4aa;
+}
+.summary .sub{
+  color: #666;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* Error */
+.error-box{
+  display: none;
+  background: #ff444411;
+  border: 1px solid #ff444444;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 16px;
+  color: #ff6666;
+  font-size: 13px;
+}
+.error-box.show{display:block}
+
+/* Footer */
+.footer{
+  margin-top: 40px;
+  text-align: center;
+  color: #333;
+  font-size: 11px;
+}
+.footer a{
+  color: #555;
+  text-decoration: none;
+}
+
+/* Responsive */
+@media(max-width:600px){
+  .input-row{flex-direction:column}
+  .input-row button{width:100%;justify-content:center}
+  .quick-actions{grid-template-columns:1fr}
+  .log-entry{flex-wrap:wrap}
+  .log-entry .service{width:120px}
+}
+
+/* Blast animation for button */
+@keyframes blastPulse {
+  0%, 100%{box-shadow:0 0 0 0 rgba(0,212,170,0.4)}
+  50%{box-shadow:0 0 0 10px rgba(0,212,170,0)}
+}
+.blasting button{
+  animation: blastPulse 1s infinite;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="icon">🔱</span>
+    <h1>OTP Blaster</h1>
+    <p>
+      Authorized Security Testing Framework<br>
+      <span>Bangladesh Telecom &amp; Service APIs</span>
+    </p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="input-card" id="inputCard">
+    <label>📞 Target Phone Number</label>
+    <div class="input-row">
+      <input type="text" id="phoneInput" placeholder="e.g. 01616685690" autocomplete="off" spellcheck="false">
+      <button id="blastBtn" onclick="blastAll()">
+        <span>🚀</span> BLAST ALL
+      </button>
+    </div>
+    <div class="hint">
+      Supports: <code>01616685690</code> · <code>+8801616685690</code> · <code>8801616685690</code>
+    </div>
+    <div class="formats" id="formatBtns">
+      <button data-num="01616685690" class="active" onclick="setPhone(this)">📱 01616685690</button>
+      <button data-num="01738013571" onclick="setPhone(this)">📱 01738013571</button>
+      <button data-num="01912345678" onclick="setPhone(this)">📱 01912345678</button>
+      <button data-num="01312345678" onclick="setPhone(this)">📱 01312345678</button>
+    </div>
+  </div>
+
+  <!-- QUICK STATS -->
+  <div class="quick-actions" id="quickActions">
+    <div class="box" onclick="document.getElementById('phoneInput').focus()">
+      <span class="num">20</span>
+      <span class="lbl">Total APIs</span>
+    </div>
+    <div class="box">
+      <span class="num" id="statSuccess">0</span>
+      <span class="lbl">Last Success</span>
+    </div>
+    <div class="box">
+      <span class="num" id="statTime">0s</span>
+      <span class="lbl">Last Duration</span>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- STATUS / LOGS -->
+  <div id="status">
+    <div class="log-area">
+      <div class="log-header">
+        <div class="left">
+          <div class="progress-ring" id="progressRing"></div>
+          <h3>Attack Log</h3>
+        </div>
+        <div class="stats">
+          <span class="suc" id="sucCount">0</span>
+          <span class="fail" id="failCount">0</span>
+          <span class="total" id="totalCount">0</span>
+        </div>
+      </div>
+      <div class="log-body" id="logBody"></div>
+      <div class="summary" id="summary">
+        <div class="big" id="summaryBig">0/0</div>
+        <div class="sub" id="summarySub">Completed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <a href="https://vercel.com" target="_blank">⚡ Deployed on Vercel</a>
+  </div>
+
+</div>
+
+<script>
+// ===================== CONFIG =====================
+const API_BASE = window.location.origin;
+
+// All 20 endpoints with their display names
+const ENDPOINTS = [
+  { id: 'all', name: '🔱 All Endpoints', single: false },
+  { id: 'cokestudio', name: '🥤 Coke Studio' },
+  { id: 'grameenphone', name: '📞 Grameenphone' },
+  { id: 'rabbithole', name: '🐰 Rabbit Hole (+880)' },
+  { id: 'rabbithole-2', name: '🐰 Rabbit Hole v2 (+88)' },
+  { id: 'osudpotro', name: '💊 Osud Potro' },
+  { id: 'fundesh', name: '💰 Fundesh' },
+  { id: 'swap', name: '🔄 Swap' },
+  { id: 'airtel-login', name: '📡 Airtel Login' },
+  { id: 'airtel-register', name: '📡 Airtel Register' },
+  { id: 'bikroy', name: '🏠 Bikroy' },
+  { id: 'rokomari', name: '📚 Rokomari' },
+  { id: 'ecourier', name: '📦 eCourier' },
+  { id: 'cricbuzz', name: '🏏 Cricbuzz' },
+  { id: 'paragonfood', name: '🍽️ Paragon Food' },
+  { id: 'prothomalo', name: '📰 Prothom Alo' },
+  { id: 'hoichoitv', name: '🎬 Hoichoi TV' },
+  { id: 'paperfly', name: '✈️ Paperfly' },
+  { id: 'eonbazar', name: '🛒 Eon Bazar' },
+  { id: 'sundarban', name: '📬 Sundarban Courier' }
+];
+
+// ===================== DOM REFS =====================
+const phoneInput = document.getElementById('phoneInput');
+const blastBtn = document.getElementById('blastBtn');
+const inputCard = document.getElementById('inputCard');
+const statusDiv = document.getElementById('status');
+const logBody = document.getElementById('logBody');
+const progressRing = document.getElementById('progressRing');
+const sucCount = document.getElementById('sucCount');
+const failCount = document.getElementById('failCount');
+const totalCount = document.getElementById('totalCount');
+const summary = document.getElementById('summary');
+const summaryBig = document.getElementById('summaryBig');
+const summarySub = document.getElementById('summarySub');
+const errorBox = document.getElementById('errorBox');
+const statSuccess = document.getElementById('statSuccess');
+const statTime = document.getElementById('statTime');
+const formatBtns = document.querySelectorAll('.formats button');
+
+// ===================== UTILITIES =====================
+function setPhone(btn) {
+  formatBtns.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  phoneInput.value = btn.dataset.num;
+  errorBox.classList.remove('show');
+}
+
+function validateBDNumber(phone) {
+  const cleaned = phone.replace(/\D/g, '');
+  return /^(\+?88)?01[3-9]\d{8}$/.test(cleaned) || /^(\+?88)?01[3-9]\d{8}$/.test(cleaned.replace(/^880/, ''));
+}
+
+function formatPhoneDisplay(phone) {
+  const cleaned = phone.replace(/\D/g, '');
+  if (cleaned.length === 11) return cleaned;
+  if (cleaned.length === 13 && cleaned.startsWith('880')) return '0' + cleaned.slice(3);
+  return phone;
+}
+
+// ===================== UI HELPERS =====================
+function addLogEntry(service, status, code, msg, isLast) {
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  
+  let icon, iconClass;
+  if (status === 'pending') {
+    icon = '⏳';
+    iconClass = 'pending';
+  } else if (status === true || status === 'success') {
+    icon = '✅';
+    iconClass = 'success';
+  } else {
+    icon = '❌';
+    iconClass = 'fail';
+  }
+  
+  const displayMsg = msg ? String(msg).substring(0, 80) : '-';
+  
+  div.innerHTML = `
+    <span class="icon ${iconClass}">${icon}</span>
+    <span class="service">${service}</span>
+    <span class="code">${code || '-'}</span>
+    <span class="msg">${displayMsg}</span>
+  `;
+  
+  logBody.appendChild(div);
+  logBody.scrollTop = logBody.scrollHeight;
+}
+
+function updateCounts(success, fail, total) {
+  sucCount.textContent = success;
+  failCount.textContent = fail;
+  totalCount.textContent = total;
+}
+
+function clearLog() {
+  logBody.innerHTML = '';
+  updateCounts(0, 0, 0);
+  summary.classList.remove('show');
+}
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBox.classList.add('show');
+}
+
+function hideError() {
+  errorBox.classList.remove('show');
+}
+
+// ===================== MAIN BLAST FUNCTION =====================
+async function blastAll() {
+  const phone = phoneInput.value.trim();
+  
+  // Validation
+  if (!phone) {
+    showError('❌ Please enter a phone number');
+    phoneInput.focus();
+    return;
+  }
+  
+  if (!validateBDNumber(phone)) {
+    showError('❌ Invalid Bangladeshi phone number. Use format: 01616685690 or +8801616685690');
+    phoneInput.focus();
+    return;
+  }
+  
+  hideError();
+  
+  // UI State: Loading
+  blastBtn.disabled = true;
+  blastBtn.innerHTML = '<span>⏳</span> BLASTING...';
+  inputCard.classList.add('blasting');
+  progressRing.classList.add('active');
+  statusDiv.style.display = 'block';
+  clearLog();
+  
+  // Add pending entries
+  ENDPOINTS.forEach(e => {
+    addLogEntry(e.name, 'pending', '...', 'Waiting...');
+  });
+  
+  let success = 0;
+  let fail = 0;
+  
+  try {
+    // Fetch all endpoints
+    const url = `${API_BASE}/?phone=${encodeURIComponent(phone)}&format=json`;
+    
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (data.error) {
+      showError('❌ Server error: ' + data.error);
+      blastBtn.disabled = false;
+      blastBtn.innerHTML = '<span>🚀</span> BLAST ALL';
+      inputCard.classList.remove('blasting');
+      progressRing.classList.remove('active');
+      return;
+    }
+    
+    // Clear pending entries and show real results
+    clearLog();
+    
+    data.results.forEach(r => {
+      const status = r.status;
+      const code = r.http_code || '-';
+      const msg = r.response || '-';
+      
+      addLogEntry(r.service, status, code, msg);
+      
+      if (status) success++;
+      else fail++;
+      
+      updateCounts(success, fail, success + fail);
+    });
+    
+    // Update summary
+    summary.classList.add('show');
+    summaryBig.textContent = `${success}/${success + fail}`;
+    summarySub.textContent = `Completed in ${data.time_seconds || '?'}s · Target: ${data.target}`;
+    
+    // Update quick stats
+    statSuccess.textContent = success;
+    statTime.textContent = (data.time_seconds || '0') + 's';
+    
+  } catch (err) {
+    showError('❌ Network error: ' + err.message + '. Make sure the API is deployed correctly.');
+    
+    // Mark all as failed
+    clearLog();
+    ENDPOINTS.forEach(e => {
+      addLogEntry(e.name, false, 'ERR', err.message);
+    });
+    updateCounts(0, ENDPOINTS.length - 1, ENDPOINTS.length - 1);
+  }
+  
+  // UI State: Done
+  blastBtn.disabled = false;
+  blastBtn.innerHTML = '<span>🚀</span> BLAST ALL';
+  inputCard.classList.remove('blasting');
+  progressRing.classList.remove('active');
+}
+
+// ===================== KEYBOARD SHORTCUT =====================
+phoneInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    blastAll();
+  }
+});
+
+// Auto-focus on load
+phoneInput.focus();
+</script>
+
+</body>
+</html>
